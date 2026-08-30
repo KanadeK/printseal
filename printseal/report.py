@@ -38,7 +38,9 @@ def render_text(report: AuditReport) -> str:
     if report.findings:
         lines.append("Findings:")
         for finding in report.findings:
-            lines.append(f"  [{finding.severity.value.upper()}] line {finding.line} {finding.code}: {finding.message}")
+            lines.append(
+                f"  [{finding.severity.value.upper()}] line {finding.line} {finding.code}: {finding.message}"
+            )
             lines.append(f"    fix: {finding.fix}")
     else:
         lines.append("Findings: none")

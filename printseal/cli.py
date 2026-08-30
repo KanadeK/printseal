@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import argparse
 import json
-from pathlib import Path
 import sys
+from pathlib import Path
 
 from .audit import audit_text
 from .model import Policy
@@ -14,7 +14,9 @@ from .report import render_json, render_markdown, render_text
 
 
 def _arguments() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="printseal", description="Audit 3D-printer G-code against a machine policy.")
+    parser = argparse.ArgumentParser(
+        prog="printseal", description="Audit 3D-printer G-code against a machine policy."
+    )
     commands = parser.add_subparsers(dest="command", required=True)
     audit = commands.add_parser("audit", help="read and audit a G-code file")
     audit.add_argument("input", type=Path)
@@ -30,7 +32,7 @@ def _load_policy(path: Path) -> Policy:
     except (OSError, UnicodeError, json.JSONDecodeError) as error:
         raise ValueError(f"cannot read policy {path}: {error}") from error
     if not isinstance(data, dict):
-        raise ValueError("policy root must be a JSON object")
+        raise TypeError("policy root must be a JSON object")
     return Policy.from_mapping(data)
 
 
@@ -42,12 +44,14 @@ def main(argv: list[str] | None = None) -> int:
         text = args.input.read_text(encoding="utf-8")
         policy = _load_policy(args.policy)
         report = audit_text(text, policy)
-        rendered = {"text": render_text, "json": render_json, "markdown": render_markdown}[args.format](report)
+        rendered = {"text": render_text, "json": render_json, "markdown": render_markdown}[
+            args.format
+        ](report)
         if args.output:
             args.output.write_text(rendered, encoding="utf-8", newline="\n")
         else:
             sys.stdout.write(rendered)
         return report.exit_code
-    except (OSError, UnicodeError, ParseError, ValueError) as error:
+    except (OSError, UnicodeError, ParseError, TypeError, ValueError) as error:
         print(f"printseal: error: {error}", file=sys.stderr)
         return 2

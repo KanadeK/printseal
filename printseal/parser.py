@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
 import math
 import re
+from dataclasses import dataclass, replace
 
 
 class ParseError(ValueError):
@@ -40,11 +40,32 @@ class State:
 
 
 _COMMAND = re.compile(r"(?P<command>(?:G|M|T)\d+|[A-Za-z_$][A-Za-z0-9_]*)", re.IGNORECASE)
-_WORD = re.compile(r"(?P<letter>[A-Za-z])\s*(?P<value>[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?)")
+_WORD = re.compile(
+    r"(?P<letter>[A-Za-z])\s*(?P<value>[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?)"
+)
 _STRICT = {
-    "G0", "G1", "G2", "G3", "G20", "G21", "G28", "G90", "G91", "G92",
-    "M18", "M82", "M83", "M84", "M104", "M109", "M140", "M190",
-    "M211", "M303", "M500", "M502",
+    "G0",
+    "G1",
+    "G2",
+    "G3",
+    "G20",
+    "G21",
+    "G28",
+    "G90",
+    "G91",
+    "G92",
+    "M18",
+    "M82",
+    "M83",
+    "M84",
+    "M104",
+    "M109",
+    "M140",
+    "M190",
+    "M211",
+    "M303",
+    "M500",
+    "M502",
 }
 
 
@@ -58,11 +79,11 @@ def parse_text(text: str) -> list[Event]:
         if match is None:
             raise ParseError(f"line {line_number}: expected a G-code command")
         command = match.group("command").upper()
-        remainder = body[match.end():]
+        remainder = body[match.end() :]
         params: dict[str, float] = {}
         consumed = 0
         for word in _WORD.finditer(remainder):
-            gap = remainder[consumed:word.start()]
+            gap = remainder[consumed : word.start()]
             if gap.strip() and command in _STRICT:
                 raise ParseError(f"line {line_number}: malformed parameter near {gap.strip()[0]}")
             letter = word.group("letter").upper()
@@ -114,16 +135,36 @@ def advance(state: State, event: Event) -> State:
             e=p.get("E", state.e / state.unit_scale) * state.unit_scale,
         )
     if command in {"G0", "G1", "G2", "G3"}:
-        x = _coordinate(state.x, p["X"], state.absolute_xyz, state.unit_scale) if "X" in p else state.x
-        y = _coordinate(state.y, p["Y"], state.absolute_xyz, state.unit_scale) if "Y" in p else state.y
-        z = _coordinate(state.z, p["Z"], state.absolute_xyz, state.unit_scale) if "Z" in p else state.z
-        e = _coordinate(state.e, p["E"], state.absolute_e, state.unit_scale) if "E" in p else state.e
+        x = (
+            _coordinate(state.x, p["X"], state.absolute_xyz, state.unit_scale)
+            if "X" in p
+            else state.x
+        )
+        y = (
+            _coordinate(state.y, p["Y"], state.absolute_xyz, state.unit_scale)
+            if "Y" in p
+            else state.y
+        )
+        z = (
+            _coordinate(state.z, p["Z"], state.absolute_xyz, state.unit_scale)
+            if "Z" in p
+            else state.z
+        )
+        e = (
+            _coordinate(state.e, p["E"], state.absolute_e, state.unit_scale)
+            if "E" in p
+            else state.e
+        )
         feed = p["F"] * state.unit_scale if "F" in p else state.feed_mm_min
         distance = math.dist((state.x, state.y, state.z), (x, y, z))
         e_delta = e - state.e
         return replace(
             state,
-            x=x, y=y, z=z, e=e, feed_mm_min=feed,
+            x=x,
+            y=y,
+            z=z,
+            e=e,
+            feed_mm_min=feed,
             move_count=state.move_count + 1,
             layer_count=state.layer_count + (1 if z > state.z + 1e-9 else 0),
             distance_mm=state.distance_mm + distance,

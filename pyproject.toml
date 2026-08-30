@@ -8,7 +8,8 @@ version = "0.1.0"
 description = "Offline, policy-aware safety audits for 3D-printer G-code"
 readme = "README.md"
 requires-python = ">=3.11"
-license = { file = "LICENSE" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "KanadeK" }]
 classifiers = [
   "Programming Language :: Python :: 3",
@@ -17,6 +18,9 @@ classifiers = [
 
 [project.scripts]
 printseal = "printseal.cli:main"
+
+[project.optional-dependencies]
+dev = ["build>=1.2", "mypy>=1.13", "ruff>=0.8"]
 
 [tool.setuptools.packages.find]
 include = ["printseal*"]

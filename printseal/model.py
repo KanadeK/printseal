@@ -24,22 +24,31 @@ class Policy:
     allowed_commands: frozenset[str]
 
     @classmethod
-    def from_mapping(cls, data: dict[str, Any]) -> "Policy":
+    def from_mapping(cls, data: dict[str, Any]) -> Policy:
         volume = data.get("build_volume_mm")
-        if not isinstance(volume, list) or len(volume) != 3 or not all(isinstance(v, (int, float)) for v in volume):
+        if (
+            not isinstance(volume, list)
+            or len(volume) != 3
+            or not all(isinstance(v, (int, float)) for v in volume)
+        ):
             raise ValueError("build_volume_mm must contain exactly three numbers")
         required = ("max_hotend_c", "max_bed_c", "max_feed_mm_min", "min_extrusion_temp_c")
         missing = [key for key in required if key not in data]
         if missing:
             raise ValueError(f"missing policy field: {missing[0]}")
-        if any(float(value) <= 0 for value in volume) or any(float(data[key]) <= 0 for key in required):
+        if any(float(value) <= 0 for value in volume) or any(
+            float(data[key]) <= 0 for key in required
+        ):
             raise ValueError("policy limits must be positive")
         commands = data.get("allowed_commands", [])
-        if not isinstance(commands, list) or not all(isinstance(command, str) for command in commands):
+        if not isinstance(commands, list) or not all(
+            isinstance(command, str) for command in commands
+        ):
             raise ValueError("allowed_commands must be a list of strings")
+        volume_mm = (float(volume[0]), float(volume[1]), float(volume[2]))
         return cls(
             name=str(data.get("name", "unnamed-printer")),
-            build_volume_mm=tuple(float(value) for value in volume),
+            build_volume_mm=volume_mm,
             max_hotend_c=float(data["max_hotend_c"]),
             max_bed_c=float(data["max_bed_c"]),
             max_feed_mm_min=float(data["max_feed_mm_min"]),

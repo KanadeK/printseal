@@ -1,12 +1,11 @@
 import contextlib
 import io
 import json
-from pathlib import Path
 import tempfile
 import unittest
+from pathlib import Path
 
 from printseal.cli import main
-
 
 POLICY = {
     "name": "demo",
@@ -27,10 +26,23 @@ class CliTests(unittest.TestCase):
             gcode = root / "clean.gcode"
             policy = root / "policy.json"
             output = root / "report.json"
-            gcode.write_text("G21\nG90\nM82\nG28\nM104 S200\nG1 Z0.2 F1200\nG1 X5 Y5 E1\n", encoding="utf-8")
+            gcode.write_text(
+                "G21\nG90\nM82\nG28\nM104 S200\nG1 Z0.2 F1200\nG1 X5 Y5 E1\n", encoding="utf-8"
+            )
             policy.write_text(json.dumps(POLICY), encoding="utf-8")
 
-            code = main(["audit", str(gcode), "--policy", str(policy), "--format", "json", "--output", str(output)])
+            code = main(
+                [
+                    "audit",
+                    str(gcode),
+                    "--policy",
+                    str(policy),
+                    "--format",
+                    "json",
+                    "--output",
+                    str(output),
+                ]
+            )
 
             self.assertEqual(code, 0)
             self.assertEqual(json.loads(output.read_text(encoding="utf-8"))["findings"], [])

@@ -1,0 +1,9 @@
+; Every finding below is intentional for the demo.
+G90
+G1 X240 Y2 F9000
+G1 E2
+M104 S300
+M140 S120
+M211 S0
+M500
+SET_VELOCITY_LIMIT VELOCITY=9000

@@ -1,0 +1,11 @@
+; A small, safe-by-policy demonstration file
+G21
+G90
+M82
+G28
+M104 S200
+M140 S60
+G1 Z0.2 F1200
+G1 X10 Y10 E1 F1800
+G1 X100 Y10 E2
+G1 X100 Y100 E3

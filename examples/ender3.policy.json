@@ -1,0 +1,10 @@
+{
+  "name": "ender3-demo",
+  "build_volume_mm": [220, 220, 250],
+  "max_hotend_c": 260,
+  "max_bed_c": 110,
+  "max_feed_mm_min": 6000,
+  "min_extrusion_temp_c": 180,
+  "require_homing": true,
+  "allowed_commands": ["G0", "G1", "G20", "G21", "G28", "G90", "G91", "G92", "M82", "M83", "M104", "M109", "M140", "M190"]
+}
