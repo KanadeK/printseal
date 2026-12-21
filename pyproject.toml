@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Offline, policy-aware safety audits for 3D-printer G-code"
 readme = "README.md"
 requires-python = ">=3.11"
-license = "MIT"
+license = { file = "LICENSE" }
 license-files = ["LICENSE"]
 authors = [{ name = "KanadeK" }]
 classifiers = [
